@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd93b">
+<title>こづれ日和</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>
+/* 明るいポップ：黄色の空・太い線・ずらした影。ライト固定のデザイン */
+:root{
+  --sky:#ffd93b; --cream:#fffaf0; --paper:#ffffff; --ink:#2b2340; --sub:#6d6585;
+  --pink:#ff7aa8; --pink-l:#ffe1ec; --blue:#3fa9f5; --blue-l:#dcf0ff;
+  --mint:#2ec4a0; --mint-l:#d6f7ee; --orange:#ff9f43; --orange-l:#ffecd6;
+  --purple:#8b6cf0; --purple-l:#ece6ff; --gray-l:#efedf4;
+  --pop:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;
+  --body:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ヘッダー */
+.top{background:var(--sky);border-bottom:3px solid var(--ink);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 18px;position:relative;overflow:hidden}
+.top::before,.top::after{content:"";position:absolute;border-radius:50%;background:#fff;opacity:.55}
+.top::before{width:120px;height:44px;right:-20px;top:22px;box-shadow:-60px 18px 0 -8px #fff}
+.top::after{width:70px;height:26px;right:110px;top:70px}
+.top-in{max-width:880px;margin:0 auto;position:relative;z-index:1;display:grid;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{font-family:var(--pop);font-size:26px;letter-spacing:.02em;line-height:1.1}
+.logo .p{color:var(--pink);-webkit-text-stroke:0}
+.area{font-size:12px;font-weight:800;background:var(--ink);color:var(--sky);border-radius:999px;padding:2px 10px}
+.wx{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:10px 14px;box-shadow:4px 4px 0 var(--ink)}
+.wx-ico{font-size:34px;line-height:1}
+.wx-main{font-family:var(--pop);font-size:16px}
+.wx-sub{font-size:12.5px;color:var(--sub);font-weight:700}
+.wx-days{display:flex;gap:6px;margin-top:4px}
+.wx-days button{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:0 10px;font-size:12px;font-weight:800}
+.wx-days button.on{background:var(--ink);color:var(--paper)}
+
+main{max-width:880px;margin:0 auto;padding:16px 16px 24px}
+.view[hidden]{display:none!important}
+h2{font-family:var(--pop);font-weight:400;font-size:20px;margin:0}
+
+/* 条件 */
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:14px;display:grid;gap:12px;box-shadow:4px 4px 0 var(--ink)}
+.row{display:grid;gap:6px}
+.lbl{font-size:12.5px;font-weight:800;color:var(--sub);letter-spacing:.06em}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:5px 13px;font-weight:800;font-size:14px;line-height:1.4;transition:transform .08s}
+.chip:active{transform:translateY(1px)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.chip.c-pink[aria-pressed="true"]{background:var(--pink);color:var(--ink)}
+.chip.c-blue[aria-pressed="true"]{background:var(--blue);color:var(--paper)}
+.chip.c-mint[aria-pressed="true"]{background:var(--mint);color:var(--paper)}
+.chip.c-orange[aria-pressed="true"]{background:var(--orange);color:var(--ink)}
+.chip.c-purple[aria-pressed="true"]{background:var(--purple);color:var(--paper)}
+.chip.sm{font-size:13px;padding:3px 11px}
+.more{display:flex;justify-content:space-between;align-items:center}
+.reset{border:0;background:none;color:var(--sub);font-weight:800;font-size:13px;text-decoration:underline}
+
+.count{display:flex;align-items:baseline;gap:8px;margin:20px 2px 10px}
+.count b{font-family:var(--pop);font-size:28px;color:var(--pink);-webkit-text-stroke:1px var(--ink)}
+.count span{font-weight:800}
+.hint{font-size:12.5px;color:var(--sub);margin-left:auto}
+
+/* カード */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:20px;overflow:hidden;text-align:left;padding:0;display:grid;grid-template-rows:auto 1fr;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.card-top{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:3px solid var(--ink)}
+.k-out .card-top{background:var(--mint-l)} .k-in .card-top{background:var(--blue-l)} .k-eat .card-top{background:var(--pink-l)}
+.badge{font-size:12px;font-weight:800;background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:0 9px;white-space:nowrap}
+.fav{margin-left:auto;font-size:20px;line-height:1;border:0;background:none;padding:2px 4px;color:var(--sub)}
+.fav.on{color:var(--pink)}
+.card-in{padding:10px 12px 12px;display:grid;gap:6px;align-content:start}
+.card h3{margin:0;font-size:16.5px;font-weight:800;line-height:1.35}
+.meta{font-size:12.5px;color:var(--sub);font-weight:700}
+.cmt{font-size:13.5px}
+.facs{display:flex;flex-wrap:wrap;gap:4px}
+.fac{font-size:11.5px;font-weight:800;border-radius:7px;padding:1px 7px}
+.fac.yes{background:var(--mint-l);color:#0c7a60}
+.fac.no{background:var(--gray-l);color:var(--sub);text-decoration:line-through}
+.fac.unk{background:var(--paper);color:var(--sub);border:1.5px dashed #c9c3d8}
+.ages{display:flex;gap:10px;font-size:12.5px;font-weight:700}
+.ages em{font-style:normal;font-family:var(--pop);color:var(--orange)}
+.ages .hi{color:var(--ink)}
+
+.empty{background:var(--paper);border:3px dashed var(--ink);border-radius:20px;padding:24px;text-align:center;font-weight:700}
+
+/* 詳細シート */
+.sheet-bg{position:fixed;inset:0;background:rgba(43,35,64,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--cream);width:100%;max-width:640px;max-height:92vh;overflow:auto;border:3px solid var(--ink);border-bottom:0;border-radius:26px 26px 0 0;padding:0 0 calc(20px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}.card,.chip{transition:none}}
+.sh-head{padding:18px 18px 14px;border-bottom:3px solid var(--ink);display:grid;gap:8px;position:relative}
+.k-out.sh-head{background:var(--mint-l)} .k-in.sh-head{background:var(--blue-l)} .k-eat.sh-head{background:var(--pink-l)}
+.sh-head h3{margin:0;font-family:var(--pop);font-weight:400;font-size:21px;line-height:1.35;padding-right:40px}
+.close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-size:18px;font-weight:800}
+.sh-body{padding:16px 18px;display:grid;gap:14px}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lk{display:grid;place-items:center;gap:2px;text-decoration:none;border:3px solid var(--ink);border-radius:16px;padding:10px 4px;font-weight:800;font-size:13px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);text-align:center}
+.lk i{font-style:normal;font-size:20px}
+.lk.l1{background:var(--sky)} .lk.l2{background:var(--mint-l)} .lk.l3{background:var(--blue-l)}
+.tbl{background:var(--paper);border:3px solid var(--ink);border-radius:16px;overflow:hidden}
+.tbl div{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:8px 12px;border-bottom:2px solid var(--gray-l);font-size:14px}
+.tbl div:last-child{border-bottom:0}
+.tbl dt{font-weight:800;color:var(--sub)}
+.tbl dd{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.v-yes{color:#0c7a60} .v-no{color:var(--sub)} .v-unk{color:var(--sub);font-weight:500}
+.agebox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.agebox div{border:2px solid var(--ink);border-radius:14px;padding:8px;text-align:center;background:var(--paper)}
+.agebox b{display:block;font-family:var(--pop);font-weight:400;font-size:22px;color:var(--orange)}
+.agebox span{font-size:12px;font-weight:800}
+.small{font-size:12px;color:var(--sub)}
+.small a{word-break:break-all}
+.sh-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 一覧表 */
+.tablewrap{overflow-x:auto;background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:2px solid var(--gray-l);text-align:left;white-space:nowrap}
+th{background:var(--sky);border-bottom:3px solid var(--ink);font-weight:800;position:sticky;top:0}
+th button{border:0;background:none;font-weight:800;padding:0}
+td.nm{white-space:normal;min-width:180px;font-weight:800}
+td.nm button{border:0;background:none;padding:0;text-align:left;font-weight:800;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:3px}
+td.c{text-align:center}
+td.nm{position:sticky;left:0;background:var(--paper);z-index:1;box-shadow:2px 0 0 var(--gray-l)}
+th:first-child{position:sticky;left:0;z-index:2}
+@media (max-width:480px){td.nm{min-width:140px;max-width:150px}}
+tr:last-child td{border-bottom:0}
+.y{color:#0c7a60;font-weight:800} .n{color:#b9b3c9} .u{color:#b9b3c9}
+
+/* イベント */
+.evs{display:grid;gap:10px}
+.mon{font-family:var(--pop);font-size:17px;margin:14px 2px 2px}
+.ev{display:grid;grid-template-columns:62px 1fr;gap:12px;background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:10px;box-shadow:3px 3px 0 var(--ink);text-decoration:none}
+.ev .d{border:2px solid var(--ink);border-radius:14px;text-align:center;background:var(--blue-l);display:grid;align-content:center;line-height:1.15;padding:4px 0}
+.ev .d b{font-family:var(--pop);font-weight:400;font-size:24px}
+.ev .d span{font-size:12px;font-weight:800}
+.ev .d.we{background:var(--pink-l)}
+.ev h3{margin:0 0 2px;font-size:15.5px;font-weight:800;line-height:1.4}
+.ev p{margin:0;font-size:13px}
+.ev .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tg{font-size:11.5px;font-weight:800;border-radius:7px;padding:1px 7px;background:var(--gray-l)}
+.tg.free{background:var(--mint-l);color:#0c7a60} .tg.rsv{background:var(--orange-l);color:#a65400}
+
+/* 下のタブ */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--paper);border-top:3px solid var(--ink);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:0;font-size:11.5px;font-weight:800;color:var(--sub);padding:4px 0;border-radius:14px}
+.tabs button i{font-style:normal;font-size:21px;line-height:1.2}
+.tabs button.on{color:var(--ink);background:var(--sky)}
+
+.foot{max-width:880px;margin:10px auto 0;padding:0 16px;font-size:12px;color:var(--sub);display:grid;gap:4px}
+.note{background:var(--orange-l);border:2px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700}
+@media (max-width:480px){.chip{padding:3px 10px;font-size:13px}.chip.sm{font-size:12.5px;padding:2px 9px}.panel{gap:9px;padding:12px}.row{gap:4px}}
+@media (min-width:720px){.logo{font-size:32px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="logo">こづれ<span class="p">日和</span></span><span class="area">川崎 南武線4駅</span></div>
+    <div class="wx" id="wx">
+      <div class="wx-ico" id="wxIco">⛅</div>
+      <div>
+        <div class="wx-main" id="wxMain">天気をよみこみ中…</div>
+        <div class="wx-sub" id="wxSub">中原区あたりの予報</div>
+        <div class="wx-days" id="wxDays"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- さがす -->
+  <section class="view" id="v-search">
+    <div class="panel">
+      <div class="row"><span class="lbl">どの駅のちかく？（いくつでも）</span><div class="seg" id="fStation"></div></div>
+      <div class="row"><span class="lbl">なにする？</span><div class="seg" id="fKind"></div></div>
+      <div class="row"><span class="lbl">お天気</span><div class="seg" id="fWeather"></div></div>
+      <div class="row"><span class="lbl">こどもの年齢</span><div class="seg" id="fAge"></div></div>
+      <div class="row"><span class="lbl">ほしい設備（えらんだものが全部あるところ）</span><div class="seg" id="fFac"></div></div>
+      <div class="more"><span class="small" id="autoNote"></span><button class="reset" id="reset">条件をクリア</button></div>
+    </div>
+    <div class="count"><b id="cnt">0</b><span>件みつかりました</span></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- 一覧表 -->
+  <section class="view" id="v-table" hidden>
+    <div style="display:grid;gap:10px">
+      <h2>一覧表</h2>
+      <p class="small" style="margin:0">「さがす」の条件で絞った結果を表で見くらべます。見出しを押すと並べかえ。◎＝とてもおすすめ ○＝楽しめる △＝少し早い/向かない</p>
+      <div class="tablewrap"><table id="tbl"></table></div>
+    </div>
+  </section>
+
+  <!-- イベント -->
+  <section class="view" id="v-events" hidden>
+    <div style="display:grid;gap:10px">
+      <h2>こどものイベント</h2>
+      <div class="seg" id="fEv"></div>
+      <div class="evs" id="evs"></div>
+      <p class="note">日時・予約方法は変わることがあります。行く前に主催者のページで確かめてください。</p>
+    </div>
+  </section>
+
+  <!-- 保存 -->
+  <section class="view" id="v-fav" hidden>
+    <div style="display:grid;gap:10px">
+      <h2>行きたいリスト</h2>
+      <p class="small" style="margin:0">カードの ♡ を押すとここに入ります。この端末だけに保存され、ほかの人には見えません。</p>
+      <div class="cards" id="favs"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="note" style="margin:0">設備や営業時間は変わることがあります。お出かけ前に公式サイトで確認してください。「？」はまだ確認できていない項目です。</p>
+  <p id="upd"></p>
+</footer>
+
+<nav class="tabs" id="tabs">
+  <button data-v="search" class="on"><i>🔍</i>さがす</button>
+  <button data-v="table"><i>📋</i>一覧表</button>
+  <button data-v="events"><i>🎈</i>イベント</button>
+  <button data-v="fav"><i>♡</i>行きたい</button>
+</nav>
+
+<div id="sheetRoot"></div>
+
+<script src="data.js?v=202610041953"></script>
+<script>
+(() => {
+const SPOTS = window.SPOTS || [], EVENTS = window.EVENTS || [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("kozure-" + k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem("kozure-" + k, JSON.stringify(v)); } catch(e){} }
+};
+
+const STATIONS = ["武蔵小杉","武蔵中原","武蔵新城","武蔵溝ノ口"];
+const KINDS = [["all","ぜんぶ"],["play","あそぶ"],["eat","たべる"]];
+const WEATHERS = [["any","どちらでも"],["sunny","☀ 晴れの日向き"],["rain","☂ 雨でもOK"]];
+const AGES = [["any","指定なし"],["baby","0〜1歳"],["toddler","1〜3歳"],["kid","3〜6歳"]];
+const FACS = [
+  ["parking","🚗 駐車場","c-blue"],["nursing","🍼 授乳室","c-pink"],["diaper","おむつ替え","c-pink"],
+  ["stroller","ベビーカーOK","c-mint"],["kidsmenu","キッズメニュー","c-orange"],["zashiki","座敷","c-orange"],
+  ["kidsspace","キッズスペース","c-purple"],["free","無料","c-mint"]
+];
+const FAC_LABEL = {parking:"駐車場",nursing:"授乳室",diaper:"おむつ替え",stroller:"ベビーカー",toilet:"トイレ",kidsmenu:"キッズメニュー",zashiki:"座敷",kidsspace:"キッズスペース"};
+
+const st = Object.assign({stations:[], kind:"all", weather:"any", age:"any", facs:[]}, store.get("filters", {}));
+let favs = store.get("favs", []);
+let autoWeather = false;
+
+const has = (s, f) => {
+  if (f === "free") return s.price === "free";
+  if (f === "parking") return ["yes","paid"].includes(s.parking);
+  if (f === "stroller") return ["yes","partly"].includes(s.stroller);
+  return s[f] === "yes";
+};
+const ageScore = m => ({"◎":2,"○":1,"△":0}[m] ?? 1);
+const kindClass = s => s.kind === "eat" ? "k-eat" : (s.weather === "sunny" ? "k-out" : "k-in");
+const kindLabel = s => s.kind === "eat" ? "🍴 たべる" : (s.weather === "sunny" ? "🌳 そとあそび" : "🏠 なかあそび");
+const wLabel = w => w === "sunny" ? "☀ 晴れの日" : w === "rain" ? "☂ 雨OK" : "☀☂ どちらでも";
+const priceLabel = p => p === "free" ? "無料" : p === "under1000" ? "〜1,000円" : "1,000円〜";
+
+function filtered(){
+  let r = SPOTS.filter(s => {
+    if (st.stations.length && !st.stations.includes(s.station)) return false;
+    if (st.kind !== "all" && s.kind !== st.kind && s.kind !== "both") return false;
+    if (st.weather === "rain" && s.weather === "sunny") return false;
+    if (st.weather === "sunny" && s.weather === "rain") return false;
+    if (st.age !== "any" && ageScore(s.age?.[st.age]) === 0) return false;
+    return st.facs.every(f => has(s, f));
+  });
+  if (st.age !== "any") r = r.slice().sort((a,b) => ageScore(b.age?.[st.age]) - ageScore(a.age?.[st.age]));
+  return r;
+}
+
+/* ---- 条件のボタン ---- */
+function chipRow(el, items, isOn, onClick, cls){
+  el.innerHTML = items.map(([v,l,c]) => `<button class="chip ${c||cls||""}" data-v="${v}" aria-pressed="${isOn(v)}">${esc(l)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (b) { onClick(b.dataset.v); save(); renderAll(); } };
+}
+function renderFilters(){
+  chipRow($("#fStation"), STATIONS.map(s=>[s,s]), v => st.stations.includes(v),
+    v => st.stations = st.stations.includes(v) ? st.stations.filter(x=>x!==v) : [...st.stations, v], "c-blue");
+  chipRow($("#fKind"), KINDS, v => st.kind === v, v => st.kind = v, "c-pink");
+  chipRow($("#fWeather"), WEATHERS, v => st.weather === v, v => { st.weather = v; autoWeather = false; }, "c-orange");
+  chipRow($("#fAge"), AGES, v => st.age === v, v => st.age = v, "c-purple");
+  chipRow($("#fFac"), FACS, v => st.facs.includes(v),
+    v => st.facs = st.facs.includes(v) ? st.facs.filter(x=>x!==v) : [...st.facs, v]);
+  $("#fFac").querySelectorAll(".chip").forEach(c => c.classList.add("sm"));
+  $("#autoNote").textContent = autoWeather ? "☂ 雨の予報なので「雨でもOK」にしています" : "";
+}
+function save(){ const {stations,kind,age,facs} = st; store.set("filters", {stations,kind,age,facs}); }
+$("#reset").onclick = () => { Object.assign(st, {stations:[], kind:"all", weather:"any", age:"any", facs:[]}); autoWeather=false; save(); renderAll(); };
+
+/* ---- カード ---- */
+function facChips(s){
+  const keys = s.kind === "eat" ? ["parking","nursing","diaper","stroller","kidsmenu","zashiki","kidsspace"] : ["parking","nursing","diaper","stroller"];
+  return keys.map(k => {
+    const v = s[k] ?? "unknown";
+    const cls = (v === "yes" || v === "paid" || v === "partly") ? "yes" : (v === "no" ? "no" : (v === "nearby" ? "unk" : "unk"));
+    const extra = v === "paid" ? "(有料)" : v === "partly" ? "(一部)" : v === "nearby" ? "(近くに)" : v === "unknown" ? "？" : "";
+    return `<span class="fac ${cls}">${FAC_LABEL[k]}${extra}</span>`;
+  }).join("");
+}
+function card(s){
+  const a = s.age || {};
+  const hi = k => st.age === k ? "hi" : "";
+  return `<article class="card ${kindClass(s)}" data-id="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.name)}の詳しい情報">
+    <div class="card-top"><span class="badge">${kindLabel(s)}</span><span class="badge">${wLabel(s.weather)}</span><span class="badge">${priceLabel(s.price)}</span>
+      <button class="fav ${favs.includes(s.id)?"on":""}" data-fav="${esc(s.id)}" aria-label="行きたいリストに入れる">${favs.includes(s.id)?"♥":"♡"}</button></div>
+    <div class="card-in">
+      <h3>${esc(s.name)}</h3>
+      <span class="meta">${esc(s.access && s.access.includes(s.station) ? s.access : s.station + "駅 ・ " + (s.access || s.ward))}</span>
+      <span class="cmt">${esc(s.comment)}</span>
+      <div class="facs">${facChips(s)}</div>
+      <div class="ages"><span class="${hi("baby")}">0〜1歳 <em>${esc(a.baby||"-")}</em></span><span class="${hi("toddler")}">1〜3歳 <em>${esc(a.toddler||"-")}</em></span><span class="${hi("kid")}">3〜6歳 <em>${esc(a.kid||"-")}</em></span></div>
+    </div></article>`;
+}
+function bindCards(el){
+  el.onclick = e => {
+    const f = e.target.closest("[data-fav]");
+    if (f) { e.stopPropagation(); toggleFav(f.dataset.fav); return; }
+    const c = e.target.closest(".card"); if (c) openSheet(c.dataset.id);
+  };
+  el.onkeydown = e => { if (e.key === "Enter" && e.target.classList.contains("card")) openSheet(e.target.dataset.id); };
+}
+function toggleFav(id){ favs = favs.includes(id) ? favs.filter(x=>x!==id) : [...favs, id]; store.set("favs", favs); renderAll(); }
+
+function renderCards(){
+  const r = filtered();
+  $("#cnt").textContent = r.length;
+  $("#cards").innerHTML = r.length ? r.map(card).join("") : `<div class="empty">条件に合うところがありません。設備の条件を少し減らしてみてください。</div>`;
+}
+function renderFavs(){
+  const r = SPOTS.filter(s => favs.includes(s.id));
+  $("#favs").innerHTML = r.length ? r.map(card).join("") : `<div class="empty">まだありません。気になるところの ♡ を押してね。</div>`;
+}
+
+/* ---- 詳細 ---- */
+const mapUrl = s => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s.name + " " + (s.address||""));
+const routeUrl = s => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(s.name + " " + (s.address||""));
+function val(v, k){
+  const m = {yes:["あり","v-yes"], no:["なし","v-no"], paid:["あり（有料）","v-yes"], nearby:["近くにコインパーキング","v-unk"], partly:["一部OK","v-yes"], unknown:["まだ確認できていません","v-unk"]};
+  if (k === "stroller" && v === "yes") return `<span class="v-yes">OK</span>`;
+  const [t,c] = m[v] || m.unknown; return `<span class="${c}">${t}</span>`;
+}
+function openSheet(id){
+  const s = SPOTS.find(x => x.id === id); if (!s) return;
+  const keys = s.kind === "eat" ? ["parking","nursing","diaper","stroller","kidsmenu","zashiki","kidsspace"] : ["parking","nursing","diaper","stroller","toilet"];
+  const a = s.age || {};
+  $("#sheetRoot").innerHTML = `<div class="sheet-bg" id="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.name)}">
+    <div class="sh-head ${kindClass(s)}"><button class="close" id="cls" aria-label="とじる">✕</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge">${kindLabel(s)}</span><span class="badge">${wLabel(s.weather)}</span><span class="badge">${priceLabel(s.price)}</span></div>
+      <h3>${esc(s.name)}</h3><span class="meta">${esc(s.ward)} ・ ${esc(s.access||"")}</span></div>
+    <div class="sh-body">
+      <div class="links">
+        ${s.url ? `<a class="lk l1" href="${esc(s.url)}" target="_blank" rel="noopener"><i>🏠</i>公式サイト</a>` : `<span class="lk"><i>🏠</i>公式なし</span>`}
+        <a class="lk l2" href="${mapUrl(s)}" target="_blank" rel="noopener"><i>📍</i>Googleマップ</a>
+        <a class="lk l3" href="${routeUrl(s)}" target="_blank" rel="noopener"><i>🚶</i>ここへ行く</a>
+      </div>
+      <p class="cmt" style="margin:0">${esc(s.comment)}</p>
+      ${(s.tags||[]).length ? `<div class="facs">${s.tags.map(t=>`<span class="tg">${esc(t)}</span>`).join("")}</div>` : ""}
+      <dl class="tbl" style="margin:0">
+        ${keys.map(k => `<div><dt>${FAC_LABEL[k]}</dt><dd>${val(s[k] ?? "unknown", k)}</dd></div>`).join("")}
+        <div><dt>料金</dt><dd>${priceLabel(s.price)}</dd></div>
+        ${s.hours ? `<div><dt>時間・休み</dt><dd>${esc(s.hours)}</dd></div>` : ""}
+        <div><dt>住所</dt><dd>${esc(s.address||"")}</dd></div>
+      </dl>
+      <div class="agebox">
+        <div><b>${esc(a.baby||"-")}</b><span>0〜1歳</span></div>
+        <div><b>${esc(a.toddler||"-")}</b><span>1〜3歳</span></div>
+        <div><b>${esc(a.kid||"-")}</b><span>3〜6歳</span></div>
+      </div>
+      <div class="sh-actions"><button class="chip c-pink" aria-pressed="${favs.includes(s.id)}" id="shFav">${favs.includes(s.id)?"♥ 行きたいリストに入っています":"♡ 行きたいリストに入れる"}</button></div>
+      <p class="small" style="margin:0">情報の確認：${esc(s.checked||"")}　確認に使ったページ：${(s.sources||[]).slice(0,3).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(" ")}</p>
+    </div></div></div>`;
+  const close = () => { $("#sheetRoot").innerHTML = ""; document.removeEventListener("keydown", onEsc); };
+  const onEsc = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onEsc);
+  $("#bg").onclick = e => { if (e.target.id === "bg") close(); };
+  $("#cls").onclick = close; $("#cls").focus();
+  $("#shFav").onclick = () => { toggleFav(s.id); openSheet(s.id); };
+}
+
+/* ---- 一覧表 ---- */
+let sortKey = null, sortDir = 1;
+function renderTable(){
+  const cols = [["name","名前"],["station","駅"],["kind","種類"],["weather","天気"],["parking","駐車場"],["nursing","授乳室"],["diaper","おむつ"],["stroller","ベビーカー"],["baby","0〜1歳"],["toddler","1〜3歳"],["kid","3〜6歳"],["price","料金"]];
+  let r = filtered();
+  if (sortKey) {
+    const g = s => ["baby","toddler","kid"].includes(sortKey) ? ageScore(s.age?.[sortKey]) : sortKey === "station" ? STATIONS.indexOf(s.station) : ["parking","nursing","diaper","stroller"].includes(sortKey) ? (has(s,sortKey)?1:0) : String(s[sortKey]||"");
+    r = r.slice().sort((a,b) => { const x=g(a), y=g(b); return (x>y?1:x<y?-1:0) * sortDir; });
+  }
+  const yn = (s,k) => { const v = s[k] ?? "unknown"; return v==="yes"||v==="paid"||v==="partly" ? `<span class="y">○${v==="paid"?"<small>有料</small>":""}</span>` : v==="no" ? `<span class="n">×</span>` : `<span class="u">？</span>`; };
+  $("#tbl").innerHTML = `<thead><tr>${cols.map(([k,l]) => `<th><button data-k="${k}">${l}${sortKey===k?(sortDir>0?" ▲":" ▼"):""}</button></th>`).join("")}</tr></thead>
+    <tbody>${r.map(s => `<tr><td class="nm"><button data-id="${esc(s.id)}">${esc(s.name)}</button></td><td>${esc(s.station)}</td><td>${s.kind==="eat"?"たべる":"あそぶ"}</td><td>${s.weather==="sunny"?"☀":s.weather==="rain"?"☂":"☀☂"}</td>
+      ${["parking","nursing","diaper","stroller"].map(k=>`<td class="c">${yn(s,k)}</td>`).join("")}
+      ${["baby","toddler","kid"].map(k=>`<td class="c">${esc(s.age?.[k]||"-")}</td>`).join("")}<td>${priceLabel(s.price)}</td></tr>`).join("")}</tbody>`;
+  $("#tbl").onclick = e => {
+    const h = e.target.closest("[data-k]"); if (h) { if (sortKey===h.dataset.k) sortDir*=-1; else { sortKey=h.dataset.k; sortDir = ["baby","toddler","kid","parking","nursing","diaper","stroller"].includes(sortKey) ? -1 : 1; } renderTable(); return; }
+    const n = e.target.closest("[data-id]"); if (n) openSheet(n.dataset.id);
+  };
+}
+
+/* ---- イベント ---- */
+let evF = "all";
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+function renderEvents(){
+  const F = [["all","ぜんぶ"],["week","今週末"],["free","無料"],["small","0〜2歳OK"]];
+  $("#fEv").innerHTML = F.map(([v,l]) => `<button class="chip c-pink sm" data-v="${v}" aria-pressed="${evF===v}">${l}</button>`).join("");
+  $("#fEv").onclick = e => { const b = e.target.closest("button"); if (b) { evF = b.dataset.v; renderEvents(); } };
+  const t = today();
+  const sat = new Date(t); sat.setDate(t.getDate() + ((6 - t.getDay() + 7) % 7)); const sun = new Date(sat); sun.setDate(sat.getDate()+1);
+  if (t.getDay() === 0) { sat.setDate(t.getDate()-1); sun.setTime(t.getTime()); }
+  let r = EVENTS.filter(e => pd(e.end || e.date) >= t).sort((a,b) => a.date < b.date ? -1 : 1);
+  if (evF === "week") r = r.filter(e => pd(e.date) <= sun && pd(e.end || e.date) >= sat);
+  if (evF === "free") r = r.filter(e => e.price === "free");
+  if (evF === "small") r = r.filter(e => /0|赤ちゃん|乳児|未就学|どなたでも|親子/.test(e.age || "") || !e.age);
+  if (!r.length) { $("#evs").innerHTML = `<div class="empty">この条件のイベントはまだ載っていません。</div>`; return; }
+  const W = "日月火水木金土"; let html = "", cur = "";
+  for (const e of r) {
+    const d = pd(e.date), now = d < t, m = now ? "いま開催中" : `${d.getFullYear()}年${d.getMonth()+1}月`;
+    if (m !== cur) { html += `<div class="mon">${m}</div>`; cur = m; }
+    const we = d.getDay() === 0 || d.getDay() === 6;
+    const span = e.end && e.end !== e.date ? `〜${pd(e.end).getMonth()+1}/${pd(e.end).getDate()}` : "";
+    html += `<a class="ev" href="${esc(e.url)}" target="_blank" rel="noopener">
+      ${now ? `<div class="d we"><span>開催中</span><b style="font-size:16px">${span}</b><span>まで</span></div>` : `<div class="d ${we?"we":""}"><b>${d.getDate()}</b><span>${W[d.getDay()]}${span?"<br>"+span:""}</span></div>`}
+      <div style="min-width:0"><h3>${esc(e.title)}</h3><p>${esc(e.summary)}</p>
+      <p class="small">${esc([e.time, e.place, e.station ? e.station+"駅" : e.ward].filter(Boolean).join(" ・ "))}</p>
+      <div class="tags">${e.price==="free"?`<span class="tg free">無料</span>`:`<span class="tg">有料</span>`}${e.age?`<span class="tg">${esc(e.age)}</span>`:""}${e.reserve?`<span class="tg ${e.reserve==="要予約"?"rsv":""}">${esc(e.reserve)}</span>`:""}${e.rain?`<span class="tg">${esc(e.rain)}</span>`:""}<span class="tg">詳しく ↗</span></div></div></a>`;
+  }
+  $("#evs").innerHTML = html;
+}
+
+/* ---- 天気（Open-Meteo・登録不要） ---- */
+const WMO = c => c===0?["☀️","はれ"]:c<=2?["🌤️","はれ時々くもり"]:c===3?["☁️","くもり"]:c<=48?["🌫️","きり"]:c<=67?["☔","あめ"]:c<=77?["⛄","ゆき"]:c<=82?["🌦️","にわか雨"]:["⛈️","雷雨"];
+let wxData = null, wxDay = 0;
+function renderWx(){
+  if (!wxData) return;
+  const d = wxData.daily, i = wxDay;
+  const [ico, txt] = WMO(d.weather_code[i]); const p = d.precipitation_probability_max[i];
+  $("#wxIco").textContent = ico;
+  $("#wxMain").textContent = `${["きょう","あした","あさって"][i]}は ${txt}　☂${p}%`;
+  $("#wxSub").textContent = `最高 ${Math.round(d.temperature_2m_max[i])}℃ ／ 最低 ${Math.round(d.temperature_2m_min[i])}℃ ・ 中原区あたり`;
+  $("#wxDays").innerHTML = ["きょう","あした","あさって"].map((l,j)=>`<button data-d="${j}" class="${j===i?"on":""}">${l}</button>`).join("");
+  $("#wxDays").onclick = e => { const b = e.target.closest("button"); if (b) { wxDay = +b.dataset.d; applyWx(); renderWx(); renderAll(); } };
+}
+function applyWx(){
+  const p = wxData.daily.precipitation_probability_max[wxDay];
+  if (p >= 50) { st.weather = "rain"; autoWeather = true; }
+  else if (autoWeather) { st.weather = "any"; autoWeather = false; }
+}
+fetch("https://api.open-meteo.com/v1/forecast?latitude=35.576&longitude=139.655&daily=weather_code,precipitation_probability_max,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=3")
+  .then(r => r.json()).then(j => { wxData = j; applyWx(); renderWx(); renderAll(); })
+  .catch(() => { $("#wxMain").textContent = "天気を取得できませんでした"; $("#wxSub").textContent = "お天気の条件は手で選んでください"; });
+
+/* ---- タブ ---- */
+function show(v){
+  document.querySelectorAll(".view").forEach(s => s.hidden = s.id !== "v-" + v);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  window.scrollTo(0, 0); store.set("tab", v);
+}
+$("#tabs").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); };
+
+function renderAll(){ renderFilters(); renderCards(); renderTable(); renderFavs(); renderEvents(); }
+bindCards($("#cards")); bindCards($("#favs"));
+$("#upd").textContent = `掲載 ${SPOTS.length}か所・イベント ${EVENTS.length}件 ／ 情報の更新：${window.UPDATED || ""}`;
+renderAll();
+show(store.get("tab", "search"));
+})();
+</script>
+</body>
+</html>
