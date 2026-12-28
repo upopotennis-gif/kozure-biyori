@@ -175,10 +175,13 @@ tr:last-child td{border-bottom:0}
 
 /* 下のタブ */
 #map{height:62vh;min-height:360px;border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);z-index:1;background:var(--gray-l)}
-.pin{display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;font-weight:800;font-size:14px;color:var(--ink);box-shadow:1px 1px 0 var(--ink)}
+.pin{display:block;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(1px 2px 0 rgba(43,35,64,.35))}
+.pin svg{display:block;width:100%;height:100%}
+#map.far .leaflet-marker-icon .pin{transform:scale(.62)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;font-weight:700;align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:4px}
-.legend .pin{position:static}
+.legend .pin{position:static;flex:none}
+.legend .bags{display:inline-flex;align-items:flex-end;gap:2px}
 .leaflet-container,.leaflet-container .leaflet-control-attribution{font-size:14px}
 .leaflet-popup-content{font-family:var(--body);font-size:15px;margin:12px}
 .leaflet-popup-content b{font-size:16px}
@@ -296,7 +299,7 @@ tr:last-child td{border-bottom:0}
 
 <div id="sheetRoot"></div>
 
-<script src="data.js?v=202612282248"></script>
+<script src="data.js?v=202612282316"></script>
 <script>
 (() => {
 const SPOTS = window.SPOTS || [], EVENTS = window.EVENTS || [];
@@ -368,7 +371,7 @@ const ageScore = m => ({"◎":2,"○":1,"△":0}[m] ?? 1);
 const kindClass = s => s.kind === "mall" ? "k-mall" : s.kind === "eat" ? "k-eat" : (s.weather === "sunny" ? "k-out" : "k-in");
 const kindLabel = s => s.kind === "mall" ? "🛍 モール" : s.kind === "eat" ? "🍴 たべる" : (s.weather === "sunny" ? "🌳 そとあそび" : "🏠 なかあそび");
 const wLabel = w => w === "sunny" ? "☀ 晴れの日" : w === "rain" ? "☂ 雨OK" : "☀☂ どちらでも";
-const priceLabel = p => p === "free" ? "無料" : p === "under1000" ? "〜1,000円" : "1,000円〜";
+const priceLabel = p => p === "free" ? "無料" : p === "under1000" ? "〜1,000円" : p === "over1000" ? "1,000円〜" : "料金？";
 
 function filtered(){
   let r = SPOTS.filter(s => {
@@ -619,8 +622,18 @@ fetch("https://api.open-meteo.com/v1/forecast?latitude=35.576&longitude=139.655&
 
 /* ---- 地図（Leaflet＋OpenStreetMap。地図のタブを開いたときだけ読みこむ） ---- */
 let map = null, layer = null, leafletP = null;
-const pinColor = s => s.kind === "mall" ? "#c9b8ff" : s.kind === "eat" ? "#ffb3cd" : s.weather === "sunny" ? "#7fe3c8" : "#9bd3ff";
-const pinSize = s => s.kind === "mall" ? ({large:34, medium:28, small:24}[s.size] || 24) : 20;
+const INK = "#2b2340";
+/* 印は絵のアイコン。モールは買い物袋で、規模は袋そのものの大きさで見せる（文字は入れない） */
+const ICONS = {
+  mall: (c, dash) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.5h15l-1.2 12.5H5.7z" fill="${c}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round" ${dash ? 'stroke-dasharray="2.2 2"' : ""}/><path d="M8.5 11V7a3.5 3.5 0 0 1 7 0v4" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  out: c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14v8" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="9.5" r="7.5" fill="${c}" stroke="${INK}" stroke-width="1.8"/></svg>`,
+  in: c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 3.5l9 8V21H3z" fill="${c}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 21v-5.5h4V21" fill="#fff" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+  eat: c => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="${c}" stroke="${INK}" stroke-width="1.8"/><path d="M9 6.5v11M7.2 6.5v3.2a1.8 1.8 0 0 0 3.6 0V6.5M15.5 17.5v-11c-1.6 1-2.2 3-2 5.5h2" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+};
+const pinKind = s => s.kind === "mall" ? "mall" : s.kind === "eat" ? "eat" : s.weather === "sunny" ? "out" : "in";
+const PIN_COLOR = {mall:"#b59cff", eat:"#ff9fc0", out:"#5fdcb9", in:"#7cc6ff"};
+const pinSize = s => s.kind === "mall" ? ({large:48, medium:36, small:26}[s.size] || 26) : 24;
+const pinSvg = s => ICONS[pinKind(s)](PIN_COLOR[pinKind(s)], s.kind === "mall" && !["large","medium","small"].includes(s.size));
 function loadLeaflet(){
   return leafletP ||= new Promise((ok, ng) => {
     const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; c.integrity = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="; c.crossOrigin = ""; document.head.appendChild(c);
@@ -630,8 +643,10 @@ function loadLeaflet(){
 function renderMap(){
   if ($("#v-map").hidden) return;
   chipRow($("#fMapKind"), KINDS, v => st.kind === v, v => st.kind = v, "c-pink");
-  $("#legend").innerHTML = `<span><i class="pin" style="width:34px;height:34px;background:#c9b8ff">大</i><i class="pin" style="width:28px;height:28px;background:#c9b8ff">中</i><i class="pin" style="width:24px;height:24px;background:#c9b8ff">小</i>モール（規模）</span>
-    <span><i class="pin" style="width:20px;height:20px;background:#7fe3c8"></i>そとあそび</span><span><i class="pin" style="width:20px;height:20px;background:#9bd3ff"></i>なかあそび</span><span><i class="pin" style="width:20px;height:20px;background:#ffb3cd"></i>たべる</span>`;
+  const lg = (k, z, dash) => `<i class="pin" style="width:${z}px;height:${z}px">${ICONS[k](PIN_COLOR[k], dash)}</i>`;
+  $("#legend").innerHTML = `<span><span class="bags">${lg("mall",48)}${lg("mall",36)}${lg("mall",26)}</span>モール（袋の大きさ＝規模：大きめ・中くらい・小さめ）</span>
+    <span>${lg("mall",26,true)}モール（店舗数が不明）</span>
+    <span>${lg("out",24)}そとあそび</span><span>${lg("in",24)}なかあそび</span><span>${lg("eat",24)}たべる</span>`;
   loadLeaflet().then(() => {
     if (!map) {
       map = L.map("map", {zoomControl:true}).setView([35.58, 139.62], 11);
@@ -643,12 +658,14 @@ function renderMap(){
     const r = filtered().filter(s => typeof s.lat === "number");
     r.slice().sort((a,b) => pinSize(a) - pinSize(b) || 0).forEach(s => {
       const z = pinSize(s);
-      L.marker([s.lat, s.lng], {title:s.name, zIndexOffset: s.kind === "mall" ? 500 : 0, icon:L.divIcon({className:"", iconSize:[z,z], iconAnchor:[z/2,z/2], html:`<div class="pin" style="width:${z}px;height:${z}px;background:${pinColor(s)}">${s.kind === "mall" ? sizeLabel(s) : ""}</div>`})})
+      L.marker([s.lat, s.lng], {title:s.name, zIndexOffset: s.kind === "mall" ? 500 : 0, icon:L.divIcon({className:"", iconSize:[z,z], iconAnchor:[z/2,z/2], popupAnchor:[0,-z/2], html:`<div class="pin" style="width:${z}px;height:${z}px">${pinSvg(s)}</div>`})})
         .bindPopup(`<b>${esc(s.name)}</b><br>${kindLabel(s)}${s.kind === "mall" ? " ・ " + esc(sizeText(s)) : ""}${isCar() && carLabel(s) ? "<br>🚗 " + carLabel(s) + " ・ 駐車場：" + esc(parkText(s, true)) : ""}<br><button class="chip c-blue sm" style="margin-top:8px" data-open="${esc(s.id)}">くわしく見る</button>`).addTo(layer);
     });
     $("#mapNote").textContent = `地図に出ているのは ${r.length}か所です。`;
-    map.invalidateSize();
-    if (r.length) map.fitBounds(L.latLngBounds(r.map(s => [s.lat, s.lng])).pad(0.1), {maxZoom:14});
+    map.invalidateSize({animate:false});
+    if (r.length) map.fitBounds(L.latLngBounds(r.map(s => [s.lat, s.lng])), {maxZoom:14, animate:false, padding:[28,28]});
+    const far = () => $("#map").classList.toggle("far", map.getZoom() <= 10);   // 広く見ているときは印を少し小さく
+    map.off("zoomend", far).on("zoomend", far); far();
   }).catch(() => { $("#mapNote").textContent = "地図を読みこめませんでした。電波のよい所でもう一度ためしてください。"; });
 }
 
