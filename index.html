@@ -129,7 +129,7 @@ select{font:inherit;font-weight:800;min-height:44px;border:2px solid var(--ink);
 .links{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .lk{display:grid;place-items:center;gap:2px;text-decoration:none;border:3px solid var(--ink);border-radius:16px;padding:10px 4px;font-weight:800;font-size:14px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);text-align:center;min-height:44px}
 .lk i{font-style:normal;font-size:20px}
-.lk.l1{background:var(--sky)} .lk.l2{background:var(--mint-l)} .lk.l3{background:var(--blue-l)} .lk.l4{background:var(--orange-l)}
+.lk.l5{grid-column:1/-1;background:var(--purple-l)} .lk.l1{background:var(--sky)} .lk.l2{background:var(--mint-l)} .lk.l3{background:var(--blue-l)} .lk.l4{background:var(--orange-l)}
 .tbl{background:var(--paper);border:3px solid var(--ink);border-radius:16px;overflow:hidden}
 .tbl div{display:grid;grid-template-columns:104px 1fr;gap:8px;padding:8px 12px;border-bottom:2px solid var(--gray-l);font-size:15px}
 .tbl div:last-child{border-bottom:0}
@@ -510,6 +510,7 @@ function openSheet(id){
         <a class="lk l2" href="${mapUrl(s)}" target="_blank" rel="noopener"><i>📍</i>Googleマップ</a>
         <a class="lk l3" href="${routeUrl(s,"transit")}" target="_blank" rel="noopener"><i>🚃</i>電車でここへ行く</a>
         <a class="lk l4" href="${routeUrl(s,"driving")}" target="_blank" rel="noopener"><i>🚗</i>車でここへ行く</a>
+        <a class="lk l5" href="https://upopotennis-gif.github.io/parking-sagashi/?id=k_${encodeURIComponent(s.id)}" target="_blank" rel="noopener"><i>🅿️</i>近くの安い駐車場をさがす（四輪・バイク）</a>
       </div>
       <p class="cmt" style="margin:0">${esc(s.comment)}</p>
       ${(s.tags||[]).length ? `<div class="facs">${s.tags.map(t=>`<span class="tg">${esc(t)}</span>`).join("")}</div>` : ""}
